@@ -30,7 +30,7 @@ include(pico_sdk_import.cmake)
 
 project(picocalc-reversi C CXX ASM)
 
-project(picocalc-reversi VERSION 2.0.15)
+project(picocalc-reversi VERSION 2.0.16)
 
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
