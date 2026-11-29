@@ -166,7 +166,7 @@ void sidebars(void)
 
 #if PICO_RP2350
     char left_side[] = "ESC Quit - DEL BOOTSEL";
-    char right_side[] = "R restart - F10 Screenshot";
+    char right_side[] = "N New Game - F10 Screenshot";
 #else
     char left_side[] = "DEL BOOTSEL";
     char right_side[] = "R restart";
@@ -253,6 +253,8 @@ int main(void)
             {
             case 'r':
             case 'R':
+            case 'n':
+            case 'N':
                 move_selected = false;
                 game_started = false;
                 init_board(&board, board_type);
