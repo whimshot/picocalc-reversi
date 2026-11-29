@@ -7,7 +7,7 @@
 #endif
 
 #define GREY RGB565(128, 128, 128)
-#define KEY_COLOR RGB565(0, 128, 255)
+#define KEY_COLOR RGB565(0, 224, 224)
 #define DEFAULT_COLOR RGB565(255, 255, 255)
 
 const int dr[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
