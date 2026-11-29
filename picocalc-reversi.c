@@ -169,37 +169,30 @@ void sidebars(void)
     int right_column = 39;
 
 #if PICO_RP2350
-    char left_side[] = "ESC Quit - DEL BOOTSEL";
-    char right_side[] = "N New Game - F10 Screenshot";
-#else
-    char left_side[] = "DEL BOOTSEL";
-    char right_side[] = "R restart";
-#endif
-
-    // int row = start_row;
-
-#if PICO_RP2350
     const char *menu_items[] = {
         "F1 Quit",
         "F2 New Game",
         "F3 Screenshot",
         "F4 BOOTSEL"};
+#else
+    const char *menu_items[] = {
+        "F2 New Game",
+        "F4 BOOTSEL"};
+#endif
 
     const int MENU_COUNT = sizeof(menu_items) / sizeof(menu_items[0]);
-    int row = 2;
+    int row = start_row;
     int column = 0;
     for (int menu_item = 0; menu_item < MENU_COUNT; menu_item++)
     {
-        if (menu_item > 1)
-            column = 39;
         char item[16];
         strcpy(item, menu_items[menu_item]);
         int remaining_rows = 32 - row;
 
         if (remaining_rows < strlen(item))
         {
-            column = 39;
-            row = 2;
+            column = right_column;
+            row = start_row;
         }
         for (int i = 0; i < strlen(item); i++)
         {
@@ -214,10 +207,6 @@ void sidebars(void)
     }
 
     lcd_set_foreground(DEFAULT_COLOR);
-#else
-    char left_side[] = "DEL BOOTSEL";
-    char right_side[] = "R restart";
-#endif
 }
 
 void restart_game(int board_type)
@@ -295,15 +284,15 @@ int main(void)
                 printf("\033[32H\033[2KSelect a square and press ENTER");
                 break;
 
+            case KEY_F4:
+                reset_usb_boot(0, 0);
+                break;
+#if PICO_RP2350 // functions that only work on RP2350 based boards
             case KEY_F1:
                 running = false;
                 shell_exit(); // Exit the shell cleanly
                 break;
 
-            case KEY_F4:
-                reset_usb_boot(0, 0);
-                break;
-#if PICO_RP2350
             case KEY_F3:
                 char saved[80];
                 lcd_screenshot("reversi", saved, sizeof saved);
@@ -358,7 +347,7 @@ int main(void)
                     if (!game_started)
                         game_started = true;
                     break;
-
+#if PICO_RP2350 // functions that only work on RP2350 based boards
                 case KEY_F1:
                     running = false;
                     move_selected = true; // close the !move_selected while loop
@@ -366,10 +355,11 @@ int main(void)
                     shell_exit(); // Exit the shell cleanly
                     break;
 
-                case KEY_F4:
-                    reset_usb_boot(0, 0);
+                case KEY_F3:
+                    char saved[80];
+                    lcd_screenshot("reversi", saved, sizeof saved);
                     break;
-
+#endif
                 case KEY_F2:
                     move_selected = false;
                     game_started = false;
@@ -379,12 +369,10 @@ int main(void)
                     printf("\033[H\033[2KWhite: %d Black: %d", white_score, black_score);
                     printf("\033[32H\033[2KSelect a square and press ENTER");
                     break;
-#if PICO_RP2350
-                case KEY_F3:
-                    char saved[80];
-                    lcd_screenshot("reversi", saved, sizeof saved);
+
+                case KEY_F4:
+                    reset_usb_boot(0, 0);
                     break;
-#endif
 
                 default:
                     break;
