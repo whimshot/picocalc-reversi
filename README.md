@@ -26,10 +26,10 @@ Play as **Black** against a built-in computer opponent (**White**). The game ren
 | :--- | :--- |
 | **Arrow Keys** (`UP`, `DOWN`, `LEFT`, `RIGHT`) | Move cursor across the 8×8 board |
 | **ENTER** (`RETURN`) | Place a black piece on the move_selected square |
-| **R** | Restart the game |
-| **ESC** | Quit and return to the PicoCalc shell |
-| **DEL** | Reboot device into USB bootloader (`BOOTSEL`) mode |
-| **F10** (`Shift-F5`) | Take a screenshot to impress your friends |
+| **F1** | Quit and return to the PicoCalc shell |
+| **F2** | Restart the game |
+| **F3** | Take a screenshot to impress your friends |
+| **F4** | Reboot device into USB bootloader (`BOOTSEL`) mode |
 
 ## Screenshots
 

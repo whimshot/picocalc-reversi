@@ -6,6 +6,10 @@
 #include "lcdshot.h"
 #endif
 
+#define GREY RGB565(128, 128, 128)
+#define KEY_COLOR RGB565(0, 128, 255)
+#define DEFAULT_COLOR RGB565(255, 255, 255)
+
 const int dr[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
 const int dc[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
 
@@ -160,9 +164,9 @@ void machine_turn(int board_type)
 
 void sidebars(void)
 {
-    int start_row = 3;
+    int start_row = 2;
     int left_column = 0;
-    int right_column = 63;
+    int right_column = 39;
 
 #if PICO_RP2350
     char left_side[] = "ESC Quit - DEL BOOTSEL";
@@ -172,18 +176,48 @@ void sidebars(void)
     char right_side[] = "R restart";
 #endif
 
-    int row = start_row;
-    for (int i = 0; i < strlen(left_side); i++)
+    // int row = start_row;
+
+#if PICO_RP2350
+    const char *menu_items[] = {
+        "F1 Quit",
+        "F2 New Game",
+        "F3 Screenshot",
+        "F4 BOOTSEL"};
+
+    const int MENU_COUNT = sizeof(menu_items) / sizeof(menu_items[0]);
+    int row = 2;
+    int column = 0;
+    for (int menu_item = 0; menu_item < MENU_COUNT; menu_item++)
     {
-        printf("\033[%d;%dH%c", row, left_column, left_side[i]);
+        if (menu_item > 1)
+            column = 39;
+        char item[16];
+        strcpy(item, menu_items[menu_item]);
+        int remaining_rows = 32 - row;
+
+        if (remaining_rows < strlen(item))
+        {
+            column = 39;
+            row = 2;
+        }
+        for (int i = 0; i < strlen(item); i++)
+        {
+            if (i < 3)
+                lcd_set_foreground(KEY_COLOR);
+            else
+                lcd_set_foreground(GREY);
+            lcd_putc(column, row, item[i]);
+            row++;
+        }
         row++;
     }
-    row = start_row;
-    for (int i = 0; i < strlen(right_side); i++)
-    {
-        printf("\033[%d;%dH%c", row, right_column, right_side[i]);
-        row++;
-    }
+
+    lcd_set_foreground(DEFAULT_COLOR);
+#else
+    char left_side[] = "DEL BOOTSEL";
+    char right_side[] = "R restart";
+#endif
 }
 
 void restart_game(int board_type)
@@ -251,10 +285,7 @@ int main(void)
             uint8_t key = (uint8_t)keyboard_get_key(); // Get next key pressed
             switch (key)
             {
-            case 'r':
-            case 'R':
-            case 'n':
-            case 'N':
+            case KEY_F2:
                 move_selected = false;
                 game_started = false;
                 init_board(&board, board_type);
@@ -264,17 +295,16 @@ int main(void)
                 printf("\033[32H\033[2KSelect a square and press ENTER");
                 break;
 
-            case KEY_ESC:
+            case KEY_F1:
                 running = false;
                 shell_exit(); // Exit the shell cleanly
                 break;
 
-            case KEY_DEL:
+            case KEY_F4:
                 reset_usb_boot(0, 0);
                 break;
-
 #if PICO_RP2350
-            case KEY_F10:
+            case KEY_F3:
                 char saved[80];
                 lcd_screenshot("reversi", saved, sizeof saved);
                 break;
@@ -329,23 +359,18 @@ int main(void)
                         game_started = true;
                     break;
 
-                case KEY_ESC:
-                case 'q':
-                case 'Q':
+                case KEY_F1:
                     running = false;
                     move_selected = true; // close the !move_selected while loop
                     lcd_reset();
                     shell_exit(); // Exit the shell cleanly
                     break;
 
-                case KEY_DEL:
+                case KEY_F4:
                     reset_usb_boot(0, 0);
                     break;
 
-                case 'r':
-                case 'R':
-                case 'n':
-                case 'N':
+                case KEY_F2:
                     move_selected = false;
                     game_started = false;
                     init_board(&board, board_type);
@@ -354,9 +379,8 @@ int main(void)
                     printf("\033[H\033[2KWhite: %d Black: %d", white_score, black_score);
                     printf("\033[32H\033[2KSelect a square and press ENTER");
                     break;
-
 #if PICO_RP2350
-                case KEY_F10:
+                case KEY_F3:
                     char saved[80];
                     lcd_screenshot("reversi", saved, sizeof saved);
                     break;
