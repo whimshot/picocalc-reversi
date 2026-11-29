@@ -35,11 +35,11 @@ Play as **Black** against a built-in computer opponent (**White**). The game ren
 
 | Game Openning | A Few Moves In |
 | ------------- | --------------- |
-| ![Game Opening](images/opening-001.bmp) | ![A Few Moves In](images/a_few_moves-001.bmp) |
+| ![Game Opening](images/reversi-001.bmp) | ![A Few Moves In](images/reversi-003.bmp) |
 
-| White Had No Moves And Passed | Game Over! |
-| ----------------------------- | ---------- |
-| ![White Had No Moves And Passed](images/white_passed-001.bmp) | ![Game Over!](images/end_of_game-001.bmp) |
+| Invalid Move | Game Over! |
+| ------------ | ---------- |
+| ![Invalid Move](images/reversi-006.bmp) | ![Game Over!](images/reversi-004.bmp) |
 
 ## Gameplay Notes
 
