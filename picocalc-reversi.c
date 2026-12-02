@@ -1,24 +1,35 @@
 /*
- * picocalc-reversi.c
- *
- * Reversi (Othello) for the ClockworkPi PicoCalc handheld.
- *
- * Gameplay overview:
- *   - The human plays BLACK and moves first; the built-in "machine" plays WHITE.
- *   - Arrow keys move a selector around the 8x8 board, ENTER places a disc.
- *   - If a side has no legal move it passes; when neither side can move the
- *     game ends and the higher disc count wins.
- *
- * Function keys:
- *   F1  Quit back to the PicoCalc shell (RP2350 only)
- *   F2  New game
- *   F3  Screenshot (RP2350 only)
- *   F4  Reboot into BOOTSEL (USB mass-storage firmware loader) mode
- *
- * Board state, the board type constants (REVERSI), EMPTY/WHITE/BLACK, the disc
- * sprites, selector helpers and the global game flags (game_started,
- * move_selected, game_over, selector_r/c, black_score, white_score) are
- * declared in picocalc-reversi.h and graphic-game-board.h.
+    picocalc-reversi.c
+    
+    Reversi (Othello) for the ClockworkPi PicoCalc handheld.
+    
+    Gameplay overview:
+        - The human plays BLACK and moves first; 
+            the built-in "machine" plays WHITE.
+        - Arrow keys move a selector around the 8x8 board, 
+            ENTER places a disc.
+        - If a side has no legal move it passes; when neither side can move the
+            game ends and the higher disc count wins.
+    
+    Function keys:
+    F1  Quit back to the PicoCalc shell (RP2350 only).
+        At the moment there is not an equivalent 
+        way to exit on non-RP2350 boards, so you have to
+        power-cycle to get back to the shell.        
+    F2  Start a new game, resetting the board and scores.
+        This works mid-game as well, so you can restart
+        if you get stuck or want to try a different strategy.
+    F4  Screenshot (RP2350 only) so you can share your high
+        score with friends.
+    F5  Reboot into BOOTSEL (USB mass-storage firmware loader)
+        mode. This is the same as holding the BOOTSEL button
+        while powering on.  This is done to aid in development
+        and testing, and is not a feature of the original game.
+    
+    Board state, the board type constants (REVERSI), EMPTY/WHITE/BLACK, the disc
+    sprites, selector helpers and the global game flags (game_started,
+    move_selected, game_over, selector_r/c, black_score, white_score) are
+    declared in picocalc-reversi.h and graphic-game-board.h.
  */
 
 #include "picocalc-reversi.h"
@@ -35,8 +46,10 @@
 #define KEY_COLOR RGB565(0, 224, 224)
 #define DEFAULT_COLOR RGB565(255, 255, 255)
 
-// The eight compass directions, as (row, column) deltas. Index d in dr[] and
-// dc[] together describe one direction: NW, N, NE, W, E, SW, S, SE.
+/*
+    The eight compass directions, as (row, column) deltas. Index d in dr[] and
+    dc[] together describe one direction: NW, N, NE, W, E, SW, S, SE.
+*/
 const int dr[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
 const int dc[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
 
@@ -44,9 +57,9 @@ const int dc[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
 char score[128];
 
 /*
- * Leave the game and return to the PicoCalc shell.
- * Only possible on RP2350 boards that were launched from the shell via the
- * UF2 Loader; otherwise an explanatory message is printed instead.
+    Leave the game and return to the PicoCalc shell.
+    Only possible on RP2350 boards that were launched from the shell via the
+    UF2 Loader; otherwise an explanatory message is printed instead.
  */
 void shell_exit()
 {
@@ -70,17 +83,19 @@ bool in_bounds(int r, int c)
     return r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
 }
 
-// Returns number of pieces flipped if 'piece' is placed at (r, c).
-// If 'apply' is true, modifies the board.
-//
-// How it works: from (r, c), walk outward in each of the 8 directions over a
-// run of opponent discs. If that run is non-empty and ends on one of our own
-// discs, the whole run is sandwiched and would be flipped. The square must be
-// empty and on the board, and at least one direction must flip something for
-// the move to be legal.
-//
-// When 'apply' is true and the move is legal, this function also places the
-// disc, redraws the board and updates the score line at the top of the screen.
+/*
+    Returns number of pieces flipped if 'piece' is placed at (r, c).
+    If 'apply' is true, modifies the board.
+
+    How it works: from (r, c), walk outward in each of the 8 directions over a
+    run of opponent discs. If that run is non-empty and ends on one of our own
+    discs, the whole run is sandwiched and would be flipped. The square must be
+    empty and on the board, and at least one direction must flip something for
+    the move to be legal.
+
+    When 'apply' is true and the move is legal, this function also places the
+    disc, redraws the board and updates the score line at the top of the screen.
+*/
 int evaluate_move(int r, int c, char piece, bool apply)
 {
     // Occupied or off-board squares are never legal.
@@ -127,7 +142,9 @@ int evaluate_move(int r, int c, char piece, bool apply)
         redraw_board(&board);
         count_pieces(&black_score, &white_score);
         // "\033[H" moves the terminal cursor to the home position (top-left).
-        printf("\033[HWhite: %d Black: %d", white_score, black_score);
+        lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+        sprintf(score, "White: %d Black: %d", white_score, black_score);
+        lcd_putstr(0, 0, score);
     }
     return total_flipped;
 }
@@ -152,7 +169,6 @@ bool has_valid_moves(char piece)
 // the supplied pointers.
 void count_pieces(int *black_score, int *white_score)
 {
-    // debug_printf("Called: %s\n", __func__);
     *black_score = 0;
     *white_score = 0;
     for (int r = 0; r < BOARD_SIZE; r++)
@@ -203,31 +219,42 @@ void machine_turn(void)
     }
 }
 
-// Draws the function-key legend down the sides of the screen. Each label is
-// written vertically, one character per row. The first three characters (the
-// key name, e.g. "F1 ") are drawn in KEY_COLOR and the rest in grey. If a
-// label won't fit in the remaining rows of the current column, drawing wraps
-// to the right-hand column.
+/*
+    Draws the text surrounding the game board, including the function-key legend.
+
+    Draws the function-key legend down the sides of the screen. Each label is
+    written vertically, one character per row. The first three characters (the
+    key name, e.g. "F1 ") are drawn in KEY_COLOR and the rest in grey. If a
+    label won't fit in the remaining rows of the current column, drawing wraps
+    to the right-hand column.
+*/
 void sidebars(void)
 {
     int start_row = 2;
     int left_column = 0;
     int right_column = 39;
+    lcd_erase_line(0, 0, 39); // Clear top row for title
+    char title[16] = " Reversi ";
+    int title_column = 40 - strlen(title); // right-align the title
+    lcd_set_underscore(true);
+    lcd_putstr(title_column, 0, title);
+    lcd_set_underscore(false);
+    lcd_putstr(0, 31, "Select a square and press ENTER");
 #if PICO_RP2350
     const char *menu_items[] = {
         "F1 Quit",
         "F2 New Game",
-        "F3 Screenshot",
-        "F4 BOOTSEL"};
+        "F4 Screenshot",
+        "F5 BOOTSEL"};
 #else
     // Quit and Screenshot are RP2350-only, so they are omitted here.
     const char *menu_items[] = {
         "F2 New Game",
-        "F4 BOOTSEL"};
+        "F5 BOOTSEL"};
 #endif
     const int MENU_COUNT = sizeof(menu_items) / sizeof(menu_items[0]);
     int row = start_row;
-    int column = 0;
+    int column = left_column;
     for (int menu_item = 0; menu_item < MENU_COUNT; menu_item++)
     {
         char item[16];
@@ -255,8 +282,11 @@ void sidebars(void)
     lcd_set_foreground(DEFAULT_COLOR);
 }
 
-// Resets all state for a fresh game and redraws the board.
-// (main() currently repeats this logic inline for F2 instead of calling it.)
+/*
+    Resets all state for a fresh game and redraws the board.
+    main() currently repeats this logic inline for F2 instead
+    of calling it because reasons.
+*/
 void restart_game(int board_type)
 {
     move_selected = false;
@@ -264,8 +294,8 @@ void restart_game(int board_type)
     init_board(&board, board_type);
     count_pieces(&black_score, &white_score);
     render_board(&board);
-    // "\033[32H" jumps to row 32 (the status line); "\033[2K" clears that line.
-    printf("\033[32H\033[2KSelect a square and press ENTER");
+    lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
+    lcd_putstr(0, 31, "Select a square and press ENTER");
 }
 
 int main(void)
@@ -274,10 +304,10 @@ int main(void)
     stdio_init_all();
     int board_type = REVERSI;
     init_board(&board, board_type); // Initialize the Reversi board with starting pieces
-    lcd_enable_cursor(false); // Turn cursor off
+    lcd_enable_cursor(false);       // Turn cursor off
     lcd_set_foreground(COLOR_TEXT);
     lcd_set_bold(true);
-    sb_write_lcd_backlight(255); // Set the LCD backlight to maximum brightness
+    sb_write_lcd_backlight(255);      // Set the LCD backlight to maximum brightness
     sb_write_keyboard_backlight(255); // Set the keyboard backlight to maximum brightness
     // Display initial instructions and prompt for user input
     game_started = false; // the game hasn't started yet
@@ -285,8 +315,10 @@ int main(void)
     bool running = true;
     render_board(&board);
     sidebars();
-    // Main game loop. Each pass is one round: the human (BLACK) picks a move,
-    // then the machine (WHITE) replies.
+/*
+    Main game loop. Each pass is one round: the human (BLACK) picks a move,
+    then the machine (WHITE) replies.
+*/
     while (running)
     {
         // Work out who can move this round; this drives passing and game over.
@@ -300,25 +332,33 @@ int main(void)
             if (black_score > white_score) // Black wins.
             {
                 redraw_board(&board);
-                // "\033[2K" clears the line before printing the result.
-                printf("\033[H\033[2KWhite: %d Black: %d. Black Wins!", white_score, black_score);
-                printf("\033[32H\033[2KGAME OVER!");
+                lcd_erase_line(0, 0, 39); // Clear the score line before printing the scores
+                sprintf(score, "White: %d Black: %d. Black Wins!", white_score, black_score);
+                lcd_putstr(0, 0, score);
+                lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
+                lcd_putstr(0, 31, "GAME OVER!");
                 erase_selector(COLOR_GREEN);
                 game_over = true;
             }
             else if (white_score > black_score) // White wins.
             {
                 redraw_board(&board);
-                printf("\033[H\033[2KWhite: %d Black: %d. White Wins!", white_score, black_score);
-                printf("\033[32H\033[2KGAME OVER!");
+                lcd_erase_line(0, 0, 39); // Clear the score line before printing the scores
+                sprintf(score, "White: %d Black: %d. White Wins!", white_score, black_score);
+                lcd_putstr(0, 0, score);
+                lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
+                lcd_putstr(0, 31, "GAME OVER!");
                 erase_selector(COLOR_GREEN);
                 game_over = true;
             }
             else // The game is a tie.
             {
                 redraw_board(&board);
-                printf("\033[H\033[2KWhite: %d Black: %d. It's A TIE!", white_score, black_score);
-                printf("\033[32H\033[2KGAME OVER!");
+                lcd_erase_line(0, 0, 39); // Clear the score line before printing the scores
+                sprintf(score, "White: %d Black: %d. It's A TIE!", white_score, black_score);
+                lcd_putstr(0, 0, score);
+                lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
+                lcd_putstr(0, 31, "GAME OVER!");
                 erase_selector(COLOR_GREEN);
                 game_over = true;
             }
@@ -333,10 +373,14 @@ int main(void)
                 init_board(&board, board_type);
                 count_pieces(&black_score, &white_score);
                 render_board(&board);
-                printf("\033[H\033[2KWhite: %d Black: %d", white_score, black_score);
-                printf("\033[32H\033[2KSelect a square and press ENTER");
+                sidebars();
+                lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+                sprintf(score, "White: %d Black: %d", white_score, black_score);
+                lcd_putstr(0, 0, score);
+                lcd_erase_line(31, 0, 39); // Clear the status line
+                lcd_putstr(0, 31, "Select a square and press ENTER");
                 break;
-            case KEY_F4:
+            case KEY_F5:
                 // Reboot into the BOOTSEL USB bootloader.
                 reset_usb_boot(0, 0);
                 break;
@@ -345,7 +389,7 @@ int main(void)
                 running = false;
                 shell_exit(); // Exit the shell cleanly
                 break;
-            case KEY_F3:
+            case KEY_F4:
                 char saved[80];
                 lcd_screenshot("reversi", saved, sizeof saved);
                 break;
@@ -357,7 +401,9 @@ int main(void)
         {
             redraw_board(&board);
             count_pieces(&black_score, &white_score);
-            printf("\033[H\033[2KWhite: %d Black: %d", white_score, black_score);
+            lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+            sprintf(score, "White: %d Black: %d", white_score, black_score);
+            lcd_putstr(0, 0, score);
             move_selector(selector_r, selector_c); // Place cursor at the current position
             move_selected = false;
             // Keep reading keys until the player confirms a square (or quits).
@@ -405,7 +451,7 @@ int main(void)
                     lcd_reset();
                     shell_exit(); // Exit the shell cleanly
                     break;
-                case KEY_F3:
+                case KEY_F4:
                     char saved[80];
                     lcd_screenshot("reversi", saved, sizeof saved);
                     break;
@@ -418,10 +464,13 @@ int main(void)
                     init_board(&board, board_type);
                     count_pieces(&black_score, &white_score);
                     render_board(&board);
-                    printf("\033[H\033[2KWhite: %d Black: %d", white_score, black_score);
-                    printf("\033[32H\033[2KSelect a square and press ENTER");
+                    lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+                    sprintf(score, "White: %d Black: %d", white_score, black_score);
+                    lcd_putstr(0, 0, score);
+                    lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
+                    lcd_putstr(0, 31, "Select a square and press ENTER");
                     break;
-                case KEY_F4:
+                case KEY_F5:
                     reset_usb_boot(0, 0);
                     break;
                 default:
@@ -434,7 +483,8 @@ int main(void)
             {
                 if (evaluate_move(selector_r, selector_c, BLACK, true) == 0)
                 {
-                    printf("\033[32H\033[2KInvalid move. Try again:");
+                    lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
+                    lcd_putstr(0, 31, "Invalid move. Try again:");
                     continue;
                 }
             }
@@ -444,7 +494,9 @@ int main(void)
         {
             redraw_board(&board);
             count_pieces(&black_score, &white_score);
-            printf("\033[H\033[2KWhite: %d Black: %d", white_score, black_score);
+            lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+            sprintf(score, "White: %d Black: %d", white_score, black_score);
+            lcd_putstr(0, 0, score);
         }
         // ---- Machine turn (WHITE) ----
         if (has_valid_moves(WHITE) && game_started)
@@ -454,14 +506,18 @@ int main(void)
             place_piece(&black_disc, selector_r, selector_c);
             redraw_board(&board);
             count_pieces(&black_score, &white_score);
-            printf("\033[H\033[2KWhite: %d Black: %d", white_score, black_score);
+            lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+            sprintf(score, "White: %d Black: %d", white_score, black_score);
+            lcd_putstr(0, 0, score);
             machine_turn();
-            printf("\033[32H\033[2KSelect a square and press ENTER.");
+            lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
+            lcd_putstr(0, 31, "White has moved. Your turn.");
         }
         // WHITE is stuck but BLACK still has moves: announce the pass.
         else if (has_valid_moves(BLACK) && game_started)
         {
-            printf("\033[32H\033[2KWhite had no moves and passed!");
+            lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
+            lcd_putstr(0, 31, "White had no moves and passed!");
         }
     }
     return 0;
