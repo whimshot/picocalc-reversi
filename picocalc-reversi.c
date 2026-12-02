@@ -183,12 +183,14 @@ void count_pieces(int *black_score, int *white_score)
     }
 }
 
-// Simple MACHINE prioritizing corners, then maximum flips
-//
-// Greedy one-ply AI for WHITE: every legal move is scored as its flip count,
-// plus a +20 bonus for the four corners (which can never be flipped back).
-// The highest-scoring move is played; ties keep the first one found
-// (row-major order).
+/*
+    Simple MACHINE prioritizing corners, then maximum flips
+
+    Greedy one-ply algorithm for WHITE: every legal move is scored as its flip count,
+    plus a +20 bonus for the four corners (which can never be flipped back).
+    The highest-scoring move is played; ties keep the first one found
+    (row-major order).
+*/
 void machine_turn(void)
 {
     int best_r = -1, best_c = -1, best_score = -1;
