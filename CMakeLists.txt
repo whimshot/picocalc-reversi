@@ -45,29 +45,29 @@ set(SOURCES
     external/picocalc-gameboard/reversiboard.c
     external/picocalc-gameboard/checkerboard.c
     external/picocalc-gameboard/battleshipboard.c
-    drivers/audio.c
-    drivers/audio.h
-    drivers/clib.c
-    drivers/diskio.c
-    drivers/display.c
-    drivers/display.h
-    drivers/filesystem.c
-    drivers/filesystem.h
-    drivers/font-5x10.c
-    drivers/font-8x10.c
-    drivers/font.h
-    drivers/keyboard.c
-    drivers/keyboard.h
-    drivers/lcd.c
-    drivers/lcd.h
-    drivers/onboard_led.c
-    drivers/onboard_led.h
-    drivers/picocalc.c
-    drivers/picocalc.h
-    drivers/sdcard.c
-    drivers/sdcard.h
-    drivers/southbridge.c
-    drivers/southbridge.h
+    external/picocalc-text-starter/drivers/audio.c
+    external/picocalc-text-starter/drivers/audio.h
+    external/picocalc-text-starter/drivers/clib.c
+    external/picocalc-text-starter/drivers/diskio.c
+    external/picocalc-text-starter/drivers/display.c
+    external/picocalc-text-starter/drivers/display.h
+    external/picocalc-text-starter/drivers/filesystem.c
+    external/picocalc-text-starter/drivers/filesystem.h
+    external/picocalc-text-starter/drivers/font-5x10.c
+    external/picocalc-text-starter/drivers/font-8x10.c
+    external/picocalc-text-starter/drivers/font.h
+    external/picocalc-text-starter/drivers/keyboard.c
+    external/picocalc-text-starter/drivers/keyboard.h
+    external/picocalc-text-starter/drivers/lcd.c
+    external/picocalc-text-starter/drivers/lcd.h
+    external/picocalc-text-starter/drivers/onboard_led.c
+    external/picocalc-text-starter/drivers/onboard_led.h
+    external/picocalc-text-starter/drivers/picocalc.c
+    external/picocalc-text-starter/drivers/picocalc.h
+    external/picocalc-text-starter/drivers/sdcard.c
+    external/picocalc-text-starter/drivers/sdcard.h
+    external/picocalc-text-starter/drivers/southbridge.c
+    external/picocalc-text-starter/drivers/southbridge.h
 )
 
 if(PICO_BOARD STREQUAL "pico2" OR PICO_BOARD STREQUAL "pimoroni_pico_plus2_rp2350")
@@ -87,7 +87,7 @@ foreach(f ff.c ff.h ffunicode.c diskio.h)
     endif()
     configure_file(${FATFS_SRC}/${f} ${FATFS_DIR}/${f} COPYONLY)
 endforeach()
-configure_file(drivers/fatfs/ffconf.h ${FATFS_DIR}/ffconf.h COPYONLY)
+configure_file(external/picocalc-text-starter/drivers/fatfs/ffconf.h ${FATFS_DIR}/ffconf.h COPYONLY)
 
 add_library(fatfs STATIC
         ${FATFS_DIR}/ff.c
@@ -103,7 +103,7 @@ pico_set_program_name(${PROJECT_NAME} "Reversi for the PicoCalc")
 pico_set_program_version(${PROJECT_NAME} "${PROJECT_VERSION}")
 
 # Generate PIO header
-pico_generate_pio_header(${PROJECT_NAME} ${CMAKE_CURRENT_LIST_DIR}/drivers/audio.pio)
+pico_generate_pio_header(${PROJECT_NAME} ${CMAKE_CURRENT_LIST_DIR}/external/picocalc-text-starter/drivers/audio.pio)
 
 # Modify the below lines to enable/disable output over UART/USB
 pico_enable_stdio_uart(${PROJECT_NAME} 0)
