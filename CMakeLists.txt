@@ -30,7 +30,7 @@ include(pico_sdk_import.cmake)
 
 project(picocalc-reversi C CXX ASM)
 
-project(picocalc-reversi VERSION 2.0.17)
+project(picocalc-reversi VERSION 2.0.18)
 
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
@@ -38,8 +38,13 @@ pico_sdk_init()
 set(SOURCES
     picocalc-reversi.c
     picocalc-reversi.h
-    graphic-game-board.c
-    graphic-game-board.h
+    external/picocalc-gameboard/gameboard.c
+    external/picocalc-gameboard/gameboard.h
+    external/picocalc-gameboard/colors.c
+    external/picocalc-gameboard/colors.h
+    external/picocalc-gameboard/reversiboard.c
+    external/picocalc-gameboard/checkerboard.c
+    external/picocalc-gameboard/battleshipboard.c
     drivers/audio.c
     drivers/audio.h
     drivers/clib.c
@@ -112,9 +117,10 @@ target_link_libraries(${PROJECT_NAME}
 target_include_directories(${PROJECT_NAME} PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}
         ${CMAKE_CURRENT_LIST_DIR}/drivers
-        ${CMAKE_CURRENT_LIST_DIR}/gameboard
+        # ${CMAKE_CURRENT_LIST_DIR}/gameboard
         ${CMAKE_CURRENT_LIST_DIR}/screenshot
         ${CMAKE_CURRENT_LIST_DIR}/external/picocalc-shell
+        ${CMAKE_CURRENT_LIST_DIR}/external/picocalc-gameboard
 )
 
 set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY ADDITIONAL_CLEAN_FILES

@@ -1,0 +1,3 @@
+[submodule "external/picocalc-gameboard"]
+	path = external/picocalc-gameboard
+	url = https://github.com/whimshot/picocalc-gameboard.git

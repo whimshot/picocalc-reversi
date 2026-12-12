@@ -6,7 +6,7 @@
 
 #include <stdbool.h>
 
-#include "graphic-game-board.h"
+#include "gameboard.h"
 
 /* ─── Constants / Macros ──────────────────────────────────────────────── */
 

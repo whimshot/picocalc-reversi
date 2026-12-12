@@ -38,7 +38,11 @@
 #include "pico/bootrom.h"
 
 #include "picocalc-reversi.h"
-#include "graphic-game-board.h"
+#include "external/picocalc-gameboard/gameboard.h"
+#include "external/picocalc-gameboard/colors.h"
+#include "external/picocalc-gameboard/reversiboard.h"
+#include "external/picocalc-gameboard/checkerboard.h"
+#include "external/picocalc-gameboard/battleshipboard.h"
 
 // Screenshot support is only available on RP2350 builds.
 #if PICO_RP2350
@@ -343,7 +347,7 @@ int main(void)
                 lcd_putstr(0, 0, score);
                 lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
                 lcd_putstr(0, 31, "GAME OVER!");
-                erase_selector(COLOR_GREEN);
+                erase_selector(GAMEBOARD_GREEN);
                 game_over = true;
             }
             else if (white_score > black_score) // White wins.
@@ -354,7 +358,7 @@ int main(void)
                 lcd_putstr(0, 0, score);
                 lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
                 lcd_putstr(0, 31, "GAME OVER!");
-                erase_selector(COLOR_GREEN);
+                erase_selector(GAMEBOARD_GREEN);
                 game_over = true;
             }
             else // The game is a tie.
@@ -365,7 +369,7 @@ int main(void)
                 lcd_putstr(0, 0, score);
                 lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
                 lcd_putstr(0, 31, "GAME OVER!");
-                erase_selector(COLOR_GREEN);
+                erase_selector(GAMEBOARD_GREEN);
                 game_over = true;
             }
             // After game over, only the function keys do anything.
@@ -508,7 +512,7 @@ int main(void)
         if (has_valid_moves(WHITE) && game_started)
         {
             // Clear the selector highlight and settle BLACK's disc before WHITE replies.
-            erase_selector(COLOR_GREEN);
+            erase_selector(GAMEBOARD_GREEN);
             place_piece(&black_disc, selector_r, selector_c);
             redraw_board(&board);
             count_pieces(&black_score, &white_score);
