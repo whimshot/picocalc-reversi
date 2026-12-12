@@ -1,3 +1,6 @@
 [submodule "external/picocalc-gameboard"]
 	path = external/picocalc-gameboard
 	url = https://github.com/whimshot/picocalc-gameboard.git
+[submodule "external/picocalc-text-starter"]
+	path = external/picocalc-text-starter
+	url = https://github.com/BlairLeduc/picocalc-text-starter.git

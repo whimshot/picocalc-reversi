@@ -63,7 +63,7 @@ const int dc[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
 
 // Scratch buffer for formatted score text (currently unused in this file).
 char score[128];
-
+const int SCORE_WIDTH = 20;
 /*
     Leave the game and return to the PicoCalc shell.
     Only possible on RP2350 boards that were launched from the shell via the
@@ -150,7 +150,7 @@ int evaluate_move(int r, int c, char piece, bool apply)
         redraw_board(&board);
         count_pieces(&black_score, &white_score);
         // "\033[H" moves the terminal cursor to the home position (top-left).
-        lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+        lcd_erase_line(0, 0, SCORE_WIDTH); // Clear the score line before printing the scores
         sprintf(score, "White: %d Black: %d", white_score, black_score);
         lcd_putstr(0, 0, score);
     }
@@ -244,7 +244,8 @@ void sidebars(void)
     int left_column = 0;
     int right_column = 39;
     lcd_erase_line(0, 0, 39); // Clear top row for title
-    char title[16] = " Reversi ";
+    char title[32];
+    snprintf(title, sizeof(title), "Reversi (v%s)", PICO_PROGRAM_VERSION_STRING);
     int title_column = 40 - strlen(title); // right-align the title
     lcd_set_underscore(true);
     lcd_putstr(title_column, 0, title);
@@ -384,7 +385,7 @@ int main(void)
                 count_pieces(&black_score, &white_score);
                 render_board(&board);
                 sidebars();
-                lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+                lcd_erase_line(0, 0, SCORE_WIDTH); // Clear the score line before printing the scores
                 sprintf(score, "White: %d Black: %d", white_score, black_score);
                 lcd_putstr(0, 0, score);
                 lcd_erase_line(31, 0, 39); // Clear the status line
@@ -411,7 +412,7 @@ int main(void)
         {
             redraw_board(&board);
             count_pieces(&black_score, &white_score);
-            lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+            lcd_erase_line(0, 0, SCORE_WIDTH); // Clear the score line before printing the scores
             sprintf(score, "White: %d Black: %d", white_score, black_score);
             lcd_putstr(0, 0, score);
             move_selector(selector_r, selector_c); // Place cursor at the current position
@@ -474,7 +475,7 @@ int main(void)
                     init_board(&board, board_type);
                     count_pieces(&black_score, &white_score);
                     render_board(&board);
-                    lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+                    lcd_erase_line(0, 0, SCORE_WIDTH); // Clear the score line before printing the scores
                     sprintf(score, "White: %d Black: %d", white_score, black_score);
                     lcd_putstr(0, 0, score);
                     lcd_erase_line(31, 0, 39); // Clear the status line before printing the error
@@ -504,7 +505,7 @@ int main(void)
         {
             redraw_board(&board);
             count_pieces(&black_score, &white_score);
-            lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+            lcd_erase_line(0, 0, SCORE_WIDTH); // Clear the score line before printing the scores
             sprintf(score, "White: %d Black: %d", white_score, black_score);
             lcd_putstr(0, 0, score);
         }
@@ -516,7 +517,7 @@ int main(void)
             place_piece(&black_disc, selector_r, selector_c);
             redraw_board(&board);
             count_pieces(&black_score, &white_score);
-            lcd_erase_line(0, 0, 24); // Clear the score line before printing the scores
+            lcd_erase_line(0, 0, SCORE_WIDTH); // Clear the score line before printing the scores
             sprintf(score, "White: %d Black: %d", white_score, black_score);
             lcd_putstr(0, 0, score);
             machine_turn();
