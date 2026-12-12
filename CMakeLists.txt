@@ -30,7 +30,7 @@ include(pico_sdk_import.cmake)
 
 project(picocalc-reversi C CXX ASM)
 
-project(picocalc-reversi VERSION 2.0.19)
+project(picocalc-reversi VERSION 2.0.20)
 
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
@@ -116,8 +116,6 @@ target_link_libraries(${PROJECT_NAME}
 # Add the standard include files to the build
 target_include_directories(${PROJECT_NAME} PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}
-        # ${CMAKE_CURRENT_LIST_DIR}/drivers
-        # ${CMAKE_CURRENT_LIST_DIR}/gameboard
         ${CMAKE_CURRENT_LIST_DIR}/screenshot
         ${CMAKE_CURRENT_LIST_DIR}/external/picocalc-shell
         ${CMAKE_CURRENT_LIST_DIR}/external/picocalc-gameboard
