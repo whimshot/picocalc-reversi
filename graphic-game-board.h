@@ -4,23 +4,24 @@
 
 // --- Includes ---
 
-#include <stdio.h>
-#include <string.h>
 #include <stdint.h>
 
 #include "pico/stdlib.h"
 
 #if PICO_RP2350
-#include "third_party/picocalc-shell/picocalc_shell.h"
+#include "picocalc_shell.h"
 #endif
 
-#include "drivers/display.h"
-#include "drivers/font.h"
-#include "drivers/keyboard.h"
-#include "drivers/lcd.h"
-#include "drivers/onboard_led.h"
-#include "drivers/picocalc.h"
-#include "drivers/southbridge.h"
+/*
+    drivers
+*/
+#include "display.h"
+#include "font.h"
+#include "keyboard.h"
+#include "lcd.h"
+#include "onboard_led.h"
+#include "picocalc.h"
+#include "southbridge.h"
 
 // --- Constants / Macros ---
 

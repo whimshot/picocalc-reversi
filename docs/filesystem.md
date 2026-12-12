@@ -36,7 +36,7 @@ Copy these files, and the FatFs part of `CMakeLists.txt` (the block after `pico_
 - `drivers/filesystem.c`, `drivers/filesystem.h`
 - `drivers/sdcard.c`, `drivers/sdcard.h`
 - `drivers/clib.c`, if you want the C library's file functions
-- `third_party/picocalc-shell/picocalc_shell.h`, and the `hardware_powman` part of `CMakeLists.txt`, if you want files dated with the shell's clock
+- `external/picocalc-shell/picocalc_shell.h`, and the `hardware_powman` part of `CMakeLists.txt`, if you want files dated with the shell's clock
 
 Call `fs_init()` at start-up if you don't use `picocalc_init()`.
 
@@ -61,7 +61,7 @@ Returns a short message for a FatFs result code, for showing to the user.
 
 FatFs dates a file when it is created and each time it is written, and dates a new folder when it is made. The PicoCalc has no clock of its own, so the time comes from elsewhere:
 
-- On an RP2350 (Pico 2, Pico 2 W, Pico Plus 2), files are dated with the time the [PicoCalc shell](https://github.com/BlairLeduc/picocalc-shell) (v1.1 or later) keeps, in the shell's local time. There is nothing to set up. It works when the shell started the program and its clock is set. The shell's header is in `third_party/picocalc-shell`, and `CMakeLists.txt` links `hardware_powman` for it.
+- On an RP2350 (Pico 2, Pico 2 W, Pico Plus 2), files are dated with the time the [PicoCalc shell](https://github.com/BlairLeduc/picocalc-shell) (v1.1 or later) keeps, in the shell's local time. There is nothing to set up. It works when the shell started the program and its clock is set. The shell's header is in `external/picocalc-shell`, and `CMakeLists.txt` links `hardware_powman` for it.
 - On an RP2040, or when the shell's clock isn't set, dates are left as 0.
 
 A program with its own clock, such as an RTC or NTP, can supply the time instead. `source` is a function, `bool source(uint16_t *date, uint16_t *time)`, that fills in a FAT date and time (local time; `fs_pack_time()` makes them) and returns true, or returns false when it doesn't know the time.

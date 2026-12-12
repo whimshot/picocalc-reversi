@@ -32,8 +32,12 @@
     declared in picocalc-reversi.h and graphic-game-board.h.
  */
 
-#include "picocalc-reversi.h"
+#include <stdio.h>
+#include <string.h>
 
+#include "pico/bootrom.h"
+
+#include "picocalc-reversi.h"
 #include "graphic-game-board.h"
 
 // Screenshot support is only available on RP2350 builds.
@@ -393,7 +397,7 @@ int main(void)
                 break;
             case KEY_F4:
                 char saved[80];
-                lcd_screenshot("reversi", saved, sizeof saved);
+                lcd_screenshot(PICO_PROGRAM_NAME, saved, sizeof saved);
                 break;
 #endif
             }
@@ -455,7 +459,7 @@ int main(void)
                     break;
                 case KEY_F4:
                     char saved[80];
-                    lcd_screenshot("reversi", saved, sizeof saved);
+                    lcd_screenshot(PICO_PROGRAM_NAME, saved, sizeof saved);
                     break;
 #endif
                 case KEY_F2:

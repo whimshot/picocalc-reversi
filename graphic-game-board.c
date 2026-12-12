@@ -1,3 +1,4 @@
+#include <string.h>
 #include "graphic-game-board.h"
 
 // --- Sprite Definitions ---

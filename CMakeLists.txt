@@ -111,8 +111,10 @@ target_link_libraries(${PROJECT_NAME}
 # Add the standard include files to the build
 target_include_directories(${PROJECT_NAME} PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}
+        ${CMAKE_CURRENT_LIST_DIR}/drivers
+        ${CMAKE_CURRENT_LIST_DIR}/gameboard
         ${CMAKE_CURRENT_LIST_DIR}/screenshot
-        ${CMAKE_CURRENT_LIST_DIR}/third_party/picocalc-shell
+        ${CMAKE_CURRENT_LIST_DIR}/external/picocalc-shell
 )
 
 set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY ADDITIONAL_CLEAN_FILES

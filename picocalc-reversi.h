@@ -4,31 +4,7 @@
 
 /* ─── Includes ────────────────────────────────────────────────────────── */
 
-#include <stdio.h>
-#include <stdlib.h>
 #include <stdbool.h>
-#include <ctype.h>
-#include <math.h>
-#include <sys/stat.h>
-#include <errno.h>
-#include <stdint.h>
-
-#include "pico/stdlib.h"
-#include "pico/time.h"
-#include "pico/bootrom.h"
-#include "pico/float.h"
-#include "pico/util/datetime.h"
-
-#if PICO_RP2350
-#include "picocalc_shell.h" // Only the RP2350 runs the shell
-#endif
-
-#include "drivers/display.h"
-#include "drivers/keyboard.h"
-#include "drivers/lcd.h"
-#include "drivers/picocalc.h"
-#include "drivers/sdcard.h"
-#include "drivers/southbridge.h"
 
 #include "graphic-game-board.h"
 
